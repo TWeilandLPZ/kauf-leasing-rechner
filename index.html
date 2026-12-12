@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kauf oder Leasing – Break-even</title>
+<meta name="description" content="Interaktiver Rechner: Ab welcher Haltedauer, welchem Restwert, welchem Rabatt und welcher Leasingrate lohnt sich ein Autokauf gegenüber Leasing? Mit Diagramm, Break-even-Skala und Sensitivitätstabelle.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9eaec'/%3E%3Cpath d='M5 9 L27 25' stroke='%23257de0' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M5 21 L27 15' stroke='%2300b894' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='17.4' cy='18' r='3.4' fill='%23ff4f00'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Geist;src:url(fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--pn:light-dark(#ffffff,#1c1d20);--ink:light-dark(#111214,#ececee);--mu:light-dark(#5b5f66,#9ca0a8);--ru:light-dark(#cdd0d4,#2e3036);--acc:#ff4f00;--k:light-dark(#257de0,#338ced);--l:light-dark(#00b894,#00a888)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+h2{font-size:24px;margin-bottom:6px}
+.mu{color:var(--mu)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{padding:28px 0 8px}
+.kick{margin:0 0 10px;color:var(--mu);font-size:15px}
+#verdict{font-size:clamp(32px,5.4vw,52px);max-width:22ch}
+.sub{margin:12px 0 0;font-size:17px;max-width:62ch}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:0 18px;margin:26px 0 0}
+.kp div{border-top:1px solid var(--ru);padding:12px 0 14px}
+.kp span{display:block;font-size:14px;color:var(--mu)}
+.kp b{display:block;font-weight:500;font-size:clamp(24px,3vw,28px);line-height:1.15;margin:4px 0 2px}
+.kp b small{font-size:15px;font-weight:400;color:var(--mu)}
+.kp em{font-style:normal;font-size:14px;color:var(--mu)}
+.note{font-size:14px;color:var(--mu);margin:6px 0 0}
+</style>
+<header class="hd"><div class="w">
+  <p class="kick">Kauf oder Leasing · Beispielwerte: Škoda Octavia Combi Sportline, Privatleasing 48 Monate</p>
+  <h1 id="verdict">Kauf oder Leasing?</h1>
+  <p class="sub" id="sub"></p>
+  <div class="kp" id="kp"></div>
+  <p class="note">Rabatt, Restwert, Zins und Reparaturkosten sind Annahmen. Ändere sie unten, alles rechnet sofort neu.</p>
+</div></header>
+
+<style>
+.scw{position:relative;margin:22px 0 0;padding:26px 0 0}
+.sc{position:relative;height:44px;border-radius:6px;overflow:hidden;background:var(--pn)}
+.sg{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg.k{background:color-mix(in srgb,var(--k) 26%,var(--pn))}
+.sg.l{background:color-mix(in srgb,var(--l) 26%,var(--pn))}
+.sg span{overflow:hidden;text-overflow:ellipsis}
+.pt{position:absolute;top:18px;bottom:20px;width:3px;margin-left:-1.5px;background:var(--acc);border-radius:2px}
+.pt b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-weight:600;font-size:13px;white-space:nowrap;margin-bottom:2px}
+.lz{position:absolute;top:26px;height:44px;border-left:2px dashed var(--ink);opacity:.5}
+.tk{position:relative;height:20px;font-size:12px;color:var(--mu)}
+.tk span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+</style>
+<section class="w" aria-label="Haltedauer-Skala">
+  <div class="scw" id="scw"><div class="sc" id="sc"></div><div class="tk" id="tk"></div></div>
+</section>
+
+<style>
+.pn{background:var(--pn);border-radius:10px;padding:16px 16px 12px}
+.cv{margin:20px 0 0}
+.cvh{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tg{display:inline-flex;background:var(--bg);border-radius:8px;padding:3px}
+.tg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:6px;font-size:15px}
+.tg button[aria-pressed=true]{background:var(--pn);box-shadow:0 1px 2px rgb(0 0 0/.15);font-weight:500}
+.lg{display:flex;gap:16px;font-size:14px}
+.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#cw{position:relative}
+#ch{display:block;width:100%;touch-action:pan-y}
+#ch text{font:12px Geist,system-ui,sans-serif;fill:var(--mu)}
+#ch .ink{fill:var(--ink);font-size:13px;font-weight:500}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--pn);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.yl{font-size:13px;color:var(--mu);margin:0 0 4px}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:6px 28px;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--ru)}
+.sl label{display:block;font-size:14px}
+.sl label span{display:flex;justify-content:space-between}
+.sl output{font-weight:600}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
+</style>
+<section class="w cv" aria-label="Diagramm">
+  <div class="pn">
+    <div class="cvh">
+      <div class="tg" role="group" aria-label="Ansicht">
+        <button id="v-avg" aria-pressed="true">Ø Kosten pro Monat</button>
+        <button id="v-cum" aria-pressed="false">Gesamtkosten</button>
+      </div>
+      <div class="lg"><span><i style="background:var(--k)"></i>Kauf</span><span><i style="background:var(--l)"></i>Leasing</span><span><i style="background:var(--acc)"></i>Break-even</span></div>
+    </div>
+    <p class="yl" id="yl">Durchschnittliche Kosten pro Monat, abhängig davon, wie lange du das Auto fährst</p>
+    <div id="cw"><svg id="ch" role="img" aria-label="Kostenverlauf Kauf und Leasing über die Haltedauer"></svg><div class="tip" id="tip"></div></div>
+    <div class="sl" id="sl"></div>
+  </div>
+</section>
+
+<style>
+.in{margin:28px 0 0}
+.ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.ig fieldset{border:0;margin:0;background:var(--pn);border-radius:10px;padding:14px 16px 10px}
+.ig legend{float:left;width:100%;font-size:18px;font-weight:500;padding:0 0 6px;display:flex;align-items:center;gap:8px}
+.ig legend i{width:10px;height:10px;border-radius:50%}
+.f>span:first-child{hyphens:auto;overflow-wrap:anywhere}
+.f{clear:both;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--ru);font-size:15px}
+.f .u{display:flex;align-items:center;gap:6px}
+.f input{width:96px;font:inherit;font-size:16px;text-align:right;min-height:40px;padding:0 8px;border:1px solid var(--ru);border-radius:6px;background:var(--bg);color:var(--ink)}
+.f em{font-style:normal;font-size:12px;line-height:1.2;color:var(--mu);width:62px}
+.bt{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.bt button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ru);background:var(--pn)}
+.bt button:disabled{opacity:.45;cursor:default}
+</style>
+<section class="w in" aria-label="Eingaben">
+  <div class="bt">
+    <button id="preset">Beispielwerte laden</button>
+    <button id="undo" disabled>Rückgängig</button>
+    <button id="copy">Ergebnis kopieren</button>
+  </div>
+  <div class="ig" id="ig"></div>
+</section>
+
+<style>
+.se{margin:32px 0 0}
+.se table{border-collapse:separate;border-spacing:3px;font-size:15px;margin-top:10px}
+.se th{font-weight:500;padding:6px 8px;text-align:right;color:var(--mu);white-space:nowrap}
+.se th.ct{text-align:center}
+.se td{padding:9px 10px;text-align:right;border-radius:5px;min-width:58px;white-space:nowrap}
+.se td.cur{outline:2px solid var(--acc);outline-offset:-2px;font-weight:600}
+.se .cap{font-size:14px;color:var(--mu);max-width:70ch;margin:0}
+</style>
+<section class="w se" aria-label="Sensitivität">
+  <div class="pn">
+    <h2>Wie empfindlich ist das Ergebnis?</h2>
+    <p class="cap" id="secap"></p>
+    <div class="scroll"><table id="st"></table></div>
+  </div>
+</section>
+
+<style>
+.me{margin:32px 0 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:8px 40px;font-size:15px}
+.me h3{font-size:18px;margin:0 0 6px}
+.me p{margin:0 0 12px;max-width:68ch}
+</style>
+<section class="w me" aria-label="Methodik">
+  <div>
+    <h3>So wird gerechnet</h3>
+    <p><b>Kauf:</b> Kaufpreis (Listenpreis minus Rabatt) plus Überführung und Zulassung, minus Restwert beim Verkauf, plus kalkulatorische Zinsen auf das im Auto gebundene Kapital, plus Reparatur-Mehrkosten nach der Garantie.</p>
+    <p><b>Wertverlauf:</b> Bis zum Laufzeitende sinkt der Wert jeden Monat um denselben Prozentsatz vom Kaufpreis auf den Restwert. Danach sinkt er um den eingestellten Wertverlust pro Jahr.</p>
+    <p><b>Leasing:</b> Raten und Ratenversicherung, dazu je Vertrag Sonderzahlung, Überführung, Zulassung, Rückgabekosten und Mehr- oder Minderkilometer. Nach Laufzeitende wird ein Anschlussvertrag zu gleichen Konditionen angenommen.</p>
+  </div>
+  <div>
+    <h3>Was bewusst fehlt</h3>
+    <p>Kraftstoff, Kfz-Steuer, Inspektionen und Reifen sind beim gleichen Auto in beiden Fällen gleich und kürzen sich heraus. Beim Leasing ist Vollkasko Pflicht. Würdest du beim Kauf nur Teilkasko nehmen, trag die Differenz als Rückgabekosten oder Ratenversicherung beim Leasing ein.</p>
+    <p><b>Break-even-Haltedauer</b> ist der erste Monat, ab dem der Kauf bis zum Ende des Betrachtungszeitraums günstiger bleibt. Wähle den Restwert passend zur erwarteten Fahrleistung. Es ist eine statische Vergleichsrechnung ohne Steuereffekte und für Privatpersonen gedacht.</p>
+  </div>
+</section>
+
+<script>
+{
+const F=[
+['L','Bruttolistenpreis','€',46230,100,'v'],
+['n','Leasinglaufzeit','Monate',48,6,'v'],
+['H','Betrachtungszeitraum','Jahre',12,1,'v'],
+['rate','Monatsrate','€',354,1,'l'],
+['down','Sonderzahlung','€',0,100,'l'],
+['nkL','Überführung + Zulassung','€ je Vertrag',1280,10,'l'],
+['ins','Ratenversicherung','€/Monat',0,0.01,'l'],
+['ret','Rückgabekosten (Schätzung)','€ je Vertrag',0,50,'l'],
+['kmC','Vertrags-Kilometer','km/Jahr',15000,1000,'l'],
+['kmA','Erwartete Fahrleistung','km/Jahr',15000,1000,'l'],
+['over','Mehrkilometer','ct/km',9.16,0.01,'l'],
+['under','Minderkilometer','ct/km',4.17,0.01,'l'],
+['tol','Freigrenze','km',2500,100,'l'],
+['disc','Rabatt auf Listenpreis','%',15,0.5,'k'],
+['nkK','Überführung + Zulassung','€',1280,10,'k'],
+['i','Zins / entgangene Rendite','% p.a.',3,0.1,'k'],
+['rw','Restwert nach Laufzeit','% Liste',50,1,'k'],
+['dA','Wertverlust danach','% p.a.',10,0.5,'k'],
+['repS','Reparatur-Mehrkosten ab','Jahr',5,1,'k'],
+['rep','Reparatur-Mehrkosten','€/Monat',40,5,'k'],
+['repI','Anstieg je Jahr','€/Monat',10,5,'k']
+];
+const G=[['v','Fahrzeug & Zeitraum',''],['l','Leasing','var(--l)'],['k','Kauf','var(--k)']];
+const SL=[['disc','Rabatt beim Kauf',0,35,0.5],['rw','Restwert nach Laufzeit',25,75,1],['i','Zins / entgangene Rendite',0,8,0.1]];
+const D=Object.fromEntries(F.map(f=>[f[0],f[3]]));
+const KEY='be-kauf-leasing-v1';
+const $=id=>document.getElementById(id);
+const eur=new Intl.NumberFormat('de-DE',{maximumFractionDigits:0});
+const n1=new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+const n2=new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const E=v=>eur.format(Math.round(v))+' €';
+const fmtIn=v=>String(Math.round(v*100)/100);
+
+let S={...D};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)for(const k in D)if(typeof o[k]==='number'&&isFinite(o[k]))S[k]=o[k]}catch(e){}
+let C={...S};const hist=[];let view='avg',M=null,BE=null,SUM='',SC=null;
+
+function clean(s){const p={...s};p.n=Math.max(1,Math.round(p.n));p.H=Math.max(1,Math.min(25,p.H));p.L=Math.max(1000,p.L);p.disc=Math.min(95,p.disc);p.rw=Math.max(0.5,p.rw);p.repS=Math.max(1,Math.round(p.repS));p.dA=Math.min(90,Math.max(-50,p.dA));return p}
+
+function model(s,o){
+  const p=clean({...s,...o}),n=p.n,T=Math.max(n,Math.round(p.H*12));
+  const P=p.L*(1-p.disc/100),Rn=p.L*p.rw/100,i=p.i/100,dA=p.dA/100;
+  const val=t=>t<=n?P*Math.pow(Rn/P,t/n):Rn*Math.pow(1-dA,(t-n)/12);
+  const d=(p.kmA-p.kmC)*n/12;
+  const km=d>p.tol?(d-p.tol)*p.over/100:d<-p.tol?-(-d-p.tol)*p.under/100:0;
+  const kc=new Float64Array(T+1),lc=new Float64Array(T+1);kc[0]=p.nkK;
+  let Z=0,R=0,pv=val(0),lcum=0;
+  for(let t=1;t<=T;t++){
+    const v=val(t);Z+=(pv+v)/2*i/12;pv=v;
+    const y=Math.ceil(t/12);if(y>=p.repS)R+=p.rep+p.repI*(y-p.repS);
+    kc[t]=P+p.nkK-v+Z+R;
+    const q=(t-1)%n;
+    if(q===0)lcum+=p.down+p.nkL;
+    lcum+=p.rate+p.ins+p.down*(1-(q+.5)/n)*i/12;
+    if(q===n-1)lcum+=p.ret+km;
+    lc[t]=lcum;
+  }
+  return{kc,lc,n,T,P,Rn,km,p,val};
+}
+function bis(f,a,b){let fa=f(a),fb=f(b);if(fa*fb>0)return null;for(let k=0;k<50;k++){const m=(a+b)/2,fm=f(m);if(fa*fm<=0){b=m;fb=fm}else{a=m;fa=fm}}return(a+b)/2}
+function gap(o){const m=model(S,o);return m.kc[m.n]-m.lc[m.n]}
+
+function buildInputs(){
+  $('ig').innerHTML=G.map(g=>`<fieldset><legend>${g[2]?`<i style="background:${g[2]}"></i>`:''}${g[1]}</legend>${F.filter(f=>f[5]===g[0]).map(f=>`<label class="f"><span>${f[1]}</span><span class="u"><input type="number" id="in-${f[0]}" data-k="${f[0]}" step="${f[4]}" inputmode="decimal"><em>${f[2]}</em></span></label>`).join('')}</fieldset>`).join('');
+  $('sl').innerHTML=SL.map(s=>`<label><span>${s[1]}<output id="o-${s[0]}"></output></span><input type="range" id="sl-${s[0]}" data-k="${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></label>`).join('');
+}
+function syncAll(skip){
+  for(const f of F){const el=$('in-'+f[0]);if(el&&el!==skip)el.value=fmtIn(S[f[0]])}
+  for(const s of SL){const el=$('sl-'+s[0]);if(el&&el!==skip)el.value=S[s[0]];$('o-'+s[0]).textContent=n1.format(S[s[0]])+' %'}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function commit(){if(JSON.stringify(S)!==JSON.stringify(C)){hist.push(C);if(hist.length>60)hist.shift();C={...S};save()}$('undo').disabled=!hist.length}
+
+function calc(){
+  M=model(S);const{kc,lc,n,T,p}=M;
+  const diff=kc[n]-lc[n];
+  let be=null;if(kc[T]-lc[T]<=0){be=T;while(be>1&&kc[be-1]-lc[be-1]<=0)be--}
+  BE=be;
+  const beRw=bis(r=>gap({rw:r}),0.5,150);
+  const beD=bis(x=>gap({disc:x}),-50,95);
+  const rBE=(kc[n]-(lc[n]-n*p.rate))/n;
+  const yrs=Math.round(T/12*10)/10;
+  $('verdict').textContent=be===null?`Leasing bleibt über ${n1.format(yrs)} Jahre günstiger`:be===1?'Der Kauf ist von Anfang an günstiger':`Kauf lohnt sich ab ${n1.format(be/12)} Jahren Haltedauer`;
+  $('sub').textContent=`Auf die Leasinglaufzeit von ${n} Monaten ist ${diff>0?'Leasing':'der Kauf'} ${E(Math.abs(diff))} günstiger, also ${E(Math.abs(diff)/n)} pro Monat.`;
+  const rwTxt=beRw===null?(gap({rw:150})>0?'über 150 %':'immer'):n1.format(beRw)+' %';
+  const dTxt=beD===null?(gap({disc:95})>0?'über 95 %':'jeder'):n1.format(beD)+' %';
+  const K=[
+    ['Leasing effektiv',`${E(lc[n]/n)}<small> /Monat</small>`,`Faktor ${n2.format(p.rate/p.L*100)} · mit Nebenkosten ${n2.format(lc[n]/n/p.L*100)}`],
+    [`Kauf bei ${n} Monaten`,`${E(kc[n]/n)}<small> /Monat</small>`,`Kaufpreis ${E(M.P)} · Restwert ${E(M.Rn)}`],
+    ['Break-even-Restwert',rwTxt,`angenommen ${n1.format(p.rw)} %`],
+    ['Break-even-Rabatt',dTxt,`angenommen ${n1.format(p.disc)} %`],
+    ['Break-even-Rate',`${E(rBE)}<small> /Monat</small>`,`Faktor ${n2.format(rBE/p.L*100)} · angeboten ${E(p.rate)}`]
+  ];
+  $('kp').innerHTML=K.map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b><em>${k[2]}</em></div>`).join('');
+  scale();draw();table();
+  SUM=[`Kauf vs. Leasing über ${n} Monate`,
+    `Leasing effektiv: ${E(lc[n]/n)}/Monat (Faktor ${n2.format(p.rate/p.L*100)})`,
+    `Kauf: ${E(kc[n]/n)}/Monat (Kaufpreis ${E(M.P)}, Restwert ${E(M.Rn)})`,
+    `Break-even-Haltedauer: ${be===null?'nicht innerhalb von '+n1.format(yrs)+' Jahren':be===1?'von Anfang an':n1.format(be/12)+' Jahre'}`,
+    `Break-even-Restwert: ${rwTxt} · Break-even-Rabatt: ${dTxt} · Break-even-Rate: ${E(rBE)}`,
+    `Annahmen: Rabatt ${n1.format(p.disc)} %, Restwert ${n1.format(p.rw)} %, Zins ${n1.format(p.i)} %`].join('\n');
+}
+
+function scale(){
+  const{kc,lc,n,T}=M;const segs=[];let cur=null;
+  for(let t=1;t<=T;t++){const w=kc[t]-lc[t]<=0?'k':'l';if(!cur||cur.w!==w){cur={w,a:t-1,b:t};segs.push(cur)}else cur.b=t}
+  $('sc').innerHTML=segs.map(s=>`<div class="sg ${s.w}" style="left:${s.a/T*100}%;width:${(s.b-s.a)/T*100}%"><span>${s.w==='k'?'Kauf günstiger':'Leasing günstiger'}</span></div>`).join('');
+  const H=T/12,cwd=$('sc').clientWidth||600,st=Math.max(H>14?2:1,Math.ceil(36/(cwd/H)));let tk='';
+  for(let y=0;y<=H+1e-9;y+=st)tk+=`<span style="left:${y*12/T*100}%">${y===0?'0':y+' J.'}</span>`;
+  $('tk').innerHTML=tk;
+  const old=$('scw').querySelectorAll('.pt,.lz');old.forEach(e=>e.remove());
+  const lz=document.createElement('div');lz.className='lz';lz.style.left=n/T*100+'%';lz.title='Ende der Leasinglaufzeit';$('scw').append(lz);
+  if(BE!==null&&BE>1){const pt=document.createElement('div');pt.className='pt';pt.style.left=(BE-1)/T*100+'%';const b=document.createElement('b');b.textContent='Break-even '+n1.format(BE/12)+' J.';pt.append(b);$('scw').append(pt)}
+}
+
+function nice(lo,hi,c){const sp=(hi-lo)||1,s0=sp/c,mg=Math.pow(10,Math.floor(Math.log10(s0)));const st=[1,2,2.5,5,10].map(x=>x*mg).find(x=>x>=s0);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(v);return{a,b,t}}
+
+function draw(){
+  if(!M)return;
+  const svg=$('ch'),W=svg.clientWidth||640,Hc=Math.round(Math.max(250,Math.min(420,W*.5)));
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hc}`);svg.style.height=Hc+'px';
+  const{kc,lc,n,T}=M,avg=view==='avg',t0=avg?Math.min(12,T-1):0;
+  const m={l:avg?46:58,r:W<480?64:78,t:24,b:28};
+  const yk=t=>avg?kc[t]/t:kc[t],yl=t=>avg?lc[t]/t:lc[t];
+  let lo=Infinity,hi=-Infinity;for(let t=Math.max(t0,1);t<=T;t++){lo=Math.min(lo,yk(t),yl(t));hi=Math.max(hi,yk(t),yl(t))}
+  if(!avg)lo=0;else lo=Math.max(0,lo-(hi-lo)*.08);
+  const ns=nice(lo,hi,5),pw=W-m.l-m.r,ph=Hc-m.t-m.b;
+  const X=t=>m.l+(t-t0)/(T-t0)*pw,Y=v=>m.t+(1-(v-ns.a)/(ns.b-ns.a))*ph;
+  SC={X,Y,yk,yl,t0,T,m,W,Hc,pw};
+  let g='';
+  for(const v of ns.t){const y=Y(v).toFixed(1);g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="var(--ru)" stroke-width="1"/><text x="${m.l-8}" y="${+y+4}" text-anchor="end">${eur.format(v)}</text>`}
+  const H=T/12,st=pw<420?(H>8?2:1):(H>16?2:1);
+  for(let y=Math.ceil(t0/12/st)*st;y<=H+1e-9;y+=st){const x=X(y*12).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${Hc-m.b}" y2="${Hc-m.b+4}" stroke="var(--mu)"/><text x="${x}" y="${Hc-8}" text-anchor="middle">${y} J.</text>`}
+  const path=f=>{let d='';for(let t=Math.max(t0,1);t<=T;t++)d+=(d?'L':'M')+X(t).toFixed(1)+','+Y(f(t)).toFixed(1);if(!avg&&t0===0)d='M'+X(0).toFixed(1)+','+Y(f===yk?kc[0]:0).toFixed(1)+'L'+d.slice(1);return d};
+  const xn=X(n),beOk=BE!==null&&BE>1&&BE>=t0,xb=beOk?X(BE):0,swap=beOk&&xb<xn;
+  if(n>=t0)g+=`<line x1="${xn}" x2="${xn}" y1="${m.t}" y2="${Hc-m.b}" stroke="var(--mu)" stroke-dasharray="4 4"/><text x="${xn+(swap?4:-4)}" y="${m.t-8}" text-anchor="${swap?'start':'end'}">Laufzeitende</text>`;
+  g+=`<path d="${path(yl)}" fill="none" stroke="var(--l)" stroke-width="2" stroke-linejoin="round"/><path d="${path(yk)}" fill="none" stroke="var(--k)" stroke-width="2" stroke-linejoin="round"/>`;
+  if(beOk){const yb=Y(yk(BE));g+=`<line x1="${xb}" x2="${xb}" y1="${m.t}" y2="${Hc-m.b}" stroke="var(--acc)" stroke-width="2"/><circle cx="${xb}" cy="${yb}" r="5" fill="var(--acc)" stroke="var(--pn)" stroke-width="2"/><text class="ink" x="${xb+(swap?-4:4)}" y="${m.t-8}" text-anchor="${swap?'end':'start'}">Break-even ${n1.format(BE/12)} J.</text>`}
+  let a=Y(yk(T)),b=Y(yl(T));if(Math.abs(a-b)<18){const mid=(a+b)/2,s=a<=b?-1:1;a=mid+s*9;b=mid-s*9}
+  g+=`<circle cx="${X(T)}" cy="${Y(yk(T))}" r="4" fill="var(--k)"/><circle cx="${X(T)}" cy="${Y(yl(T))}" r="4" fill="var(--l)"/><text class="ink" x="${X(T)+10}" y="${a+4}">Kauf</text><text class="ink" x="${X(T)+10}" y="${b+4}">Leasing</text>`;
+  g+=`<g id="xh" style="display:none"><line id="xl" y1="${m.t}" y2="${Hc-m.b}" stroke="var(--ink)" stroke-opacity=".35"/><circle id="xk" r="5" fill="var(--k)" stroke="var(--pn)" stroke-width="2"/><circle id="xL" r="5" fill="var(--l)" stroke="var(--pn)" stroke-width="2"/></g><rect id="hit" x="${m.l}" y="0" width="${pw}" height="${Hc}" fill="transparent"/>`;
+  svg.innerHTML=g;
+  $('yl').textContent=avg?'Durchschnittliche Kosten pro Monat (€), abhängig davon, wie lange du das Auto fährst':'Gesamtkosten (€) bis zum Verkauf bzw. zur Rückgabe nach der jeweiligen Haltedauer';
+}
+
+function hover(e){
+  if(!SC)return;const r=$('ch').getBoundingClientRect(),px=e.clientX-r.left;
+  if(px<SC.m.l-6||px>SC.W-SC.m.r+6){unhover();return}
+  const t=Math.max(Math.max(SC.t0,1),Math.min(SC.T,Math.round(SC.t0+(px-SC.m.l)/SC.pw*(SC.T-SC.t0))));
+  const x=SC.X(t),vk=SC.yk(t),vl=SC.yl(t);
+  $('xh').style.display='';$('xl').setAttribute('x1',x);$('xl').setAttribute('x2',x);
+  $('xk').setAttribute('cx',x);$('xk').setAttribute('cy',SC.Y(vk));$('xL').setAttribute('cx',x);$('xL').setAttribute('cy',SC.Y(vl));
+  const tip=$('tip'),dk=M.kc[t]-M.lc[t],u=view==='avg'?' /Monat':'';
+  tip.innerHTML=`<b>${n1.format(t/12)} Jahre</b> · Monat ${t}<br><i style="background:var(--k)"></i>Kauf ${E(vk)}${u}<br><i style="background:var(--l)"></i>Leasing ${E(vl)}${u}<br>${dk>0?'Leasing':'Kauf'} gesamt ${E(Math.abs(dk))} günstiger`;
+  tip.style.display='block';const tw=tip.offsetWidth,cw=$('cw').clientWidth;
+  let lx=x+14;if(lx+tw>cw)lx=x-14-tw;tip.style.left=Math.max(0,lx)+'px';tip.style.top=Math.max(0,Math.min(SC.Y(Math.max(vk,vl))-10,SC.Hc-tip.offsetHeight))+'px';
+}
+function unhover(){const xh=$('xh');if(xh)xh.style.display='none';$('tip').style.display='none'}
+
+function table(){
+  const{p,n}=M;
+  const ds=[...new Set([-10,-5,0,5,10].map(x=>Math.round((p.disc+x)*10)/10).filter(x=>x>=0&&x<95))];
+  const rs=[...new Set([-10,-5,0,5,10].map(x=>Math.round((p.rw+x)*10)/10).filter(x=>x>=5))];
+  let h=`<tr><th></th><th class="ct" colspan="${rs.length}">Restwert nach ${n} Monaten</th></tr><tr><th>Rabatt</th>${rs.map(r=>`<th>${n1.format(r)} %</th>`).join('')}</tr>`;
+  for(const d of ds){h+=`<tr><th>${n1.format(d)} %</th>`;for(const r of rs){const v=gap({disc:d,rw:r})/n,a=Math.round(8+Math.min(Math.abs(v)/120,1)*38),c=v>0?'--l':'--k',cur=Math.abs(d-p.disc)<1e-9&&Math.abs(r-p.rw)<1e-9;h+=`<td class="${cur?'cur':''}" style="background:color-mix(in srgb,var(${c}) ${a}%,transparent)">${v>0?'+':'−'}${eur.format(Math.abs(Math.round(v)))}</td>`}h+='</tr>'}
+  $('st').innerHTML=h;
+  $('secap').textContent=`Mehrkosten des Kaufs gegenüber Leasing in € pro Monat, gerechnet auf ${n} Monate. Plus heißt Leasing ist günstiger (grün getönt), Minus heißt Kauf ist günstiger (blau getönt). Der umrandete Wert entspricht deinen aktuellen Annahmen.`;
+}
+
+buildInputs();syncAll();calc();
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;const v=parseFloat(String(e.target.value).replace(',','.'));if(!isFinite(v))return;S[k]=v;syncAll(e.target);calc()});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k)commit()});
+$('undo').addEventListener('click',()=>{if(!hist.length)return;S={...hist.pop()};C={...S};syncAll();calc();save();$('undo').disabled=!hist.length});
+$('preset').addEventListener('click',()=>{if(JSON.stringify(S)!==JSON.stringify(D)){hist.push(C);S={...D};C={...S};syncAll();calc();save()}$('undo').disabled=!hist.length});
+$('copy').addEventListener('click',async()=>{const b=$('copy');try{await navigator.clipboard.writeText(SUM);b.textContent='Kopiert'}catch(e){b.textContent='Kopieren nicht möglich'}setTimeout(()=>b.textContent='Ergebnis kopieren',1800)});
+for(const v of ['avg','cum'])$('v-'+v).addEventListener('click',()=>{view=v;$('v-avg').setAttribute('aria-pressed',v==='avg');$('v-cum').setAttribute('aria-pressed',v==='cum');unhover();draw()});
+const ch=$('ch');ch.addEventListener('pointermove',hover);ch.addEventListener('pointerdown',hover);ch.addEventListener('pointerleave',unhover);
+const ro=new ResizeObserver(()=>{draw();if(M)scale()});ro.observe($('cw'));
+}
+</script>
+</body>
+</html>
